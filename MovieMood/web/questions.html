@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MovieMood - Quick Vibe Check</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="topbar">
+    <span class="brand">🎬 MovieMood</span>
+    <span><span id="user"></span> &nbsp; <button class="link-btn" onclick="logout()">Logout</button></span>
+  </div>
+
+  <!-- PAGE 2: FIVE FUN QUESTIONS (one at a time) -->
+  <div class="card">
+    <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+    <p class="step" id="stepText"></p>
+    <h2 id="questionText"></h2>
+    <div class="options" id="options"></div>
+    <button class="secondary" id="backBtn" onclick="goBack()">← Back</button>
+    <p id="error" class="error"></p>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    requireLogin();
+    showUser();
+
+    // The 5 questions. "value" is what we send to the Java backend (MoodAnalyzer.java).
+    const questions = [
+      {
+        id: "vibe",
+        text: "Be honest - what's your vibe right now?",
+        options: [
+          { value: "happy",      label: "😄 Happy & chill" },
+          { value: "stressed",   label: "😩 Stressed (deadlines, exams, life...)" },
+          { value: "low",        label: "😔 A bit low today" },
+          { value: "energetic",  label: "⚡ Full of energy" },
+          { value: "thoughtful", label: "🤔 In my thinking era" },
+          { value: "love",       label: "💖 Lowkey in love / missing someone" }
+        ]
+      },
+      {
+        id: "weekend",
+        text: "Pick your dream weekend plan:",
+        options: [
+          { value: "binge",  label: "🛋️ Blanket + snacks + binge" },
+          { value: "trip",   label: "🏍️ Random road trip, no plan" },
+          { value: "cafe",   label: "☕ Long talks at a café" },
+          { value: "gaming", label: "🎮 All-night gaming session" }
+        ]
+      },
+      {
+        id: "scroll",
+        text: "What's all over your Insta / YouTube feed lately?",
+        options: [
+          { value: "memes",      label: "😂 Memes & funny reels" },
+          { value: "motivation", label: "📈 Motivation & glow-up content" },
+          { value: "couple",     label: "🥹 Couple edits & sad songs" },
+          { value: "crime",      label: "🕵️ True crime & plot-twist edits" }
+        ]
+      },
+      {
+        id: "company",
+        text: "Who's on the couch with you?",
+        options: [
+          { value: "solo",    label: "🙋 Just me - main character energy" },
+          { value: "squad",   label: "👯 The squad" },
+          { value: "family",  label: "👨‍👩‍👧 Family" },
+          { value: "partner", label: "💑 Partner / crush" }
+        ]
+      },
+      {
+        id: "language",
+        text: "Which language are we watching in?",
+        options: [
+          { value: "English", label: "🌍 English" },
+          { value: "Hindi",   label: "🎤 Hindi" },
+          { value: "Telugu",  label: "🌶️ Telugu" },
+          { value: "Tamil",   label: "🥁 Tamil" }
+        ]
+      }
+    ];
+
+    let current = 0;        // which question we are on
+    const answers = {};     // e.g. { vibe: "happy", weekend: "trip", ... }
+
+    function showQuestion() {
+      const q = questions[current];
+      document.getElementById("stepText").textContent = "Question " + (current + 1) + " of " + questions.length;
+      document.getElementById("progressFill").style.width = ((current) / questions.length * 100) + "%";
+      document.getElementById("questionText").textContent = q.text;
+      document.getElementById("backBtn").style.visibility = current === 0 ? "hidden" : "visible";
+
+      const box = document.getElementById("options");
+      box.innerHTML = "";
+      q.options.forEach(function (opt) {
+        const btn = document.createElement("button");
+        btn.className = "option" + (answers[q.id] === opt.value ? " chosen" : "");
+        btn.textContent = opt.label;
+        btn.onclick = function () { choose(q.id, opt.value); };
+        box.appendChild(btn);
+      });
+    }
+
+    function choose(questionId, value) {
+      answers[questionId] = value;
+      if (current < questions.length - 1) {
+        current++;
+        showQuestion();
+      } else {
+        finish();
+      }
+    }
+
+    function goBack() {
+      if (current > 0) { current--; showQuestion(); }
+    }
+
+    async function finish() {
+      document.getElementById("progressFill").style.width = "100%";
+      try {
+        // Backend works out the mood (Main.handleMood -> MoodAnalyzer.analyze)
+        const mood = await postForm("/api/mood", answers);
+        sessionStorage.setItem("mood", JSON.stringify(mood));
+        window.location.href = "mood.html";
+      } catch (err) {
+        document.getElementById("error").textContent = err.message;
+      }
+    }
+
+    showQuestion();
+  </script>
+</body>
+</html>

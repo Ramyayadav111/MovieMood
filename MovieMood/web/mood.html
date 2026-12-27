@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MovieMood - Your Mood</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="topbar">
+    <span class="brand">🎬 MovieMood</span>
+    <span><span id="user"></span> &nbsp; <button class="link-btn" onclick="logout()">Logout</button></span>
+  </div>
+
+  <!-- PAGE 3: MOOD REVIEW -->
+  <div class="card">
+    <p class="sub" style="text-align:center">Here's what we picked up from your answers...</p>
+    <div class="mood-emoji" id="emoji"></div>
+    <div class="mood-title" id="title"></div>
+    <p class="mood-desc" id="description"></p>
+    <ul class="personal" id="personal"></ul>
+    <p class="comfort" id="comfort"></p>
+
+    <button class="primary" onclick="window.location.href='movies.html'">Show my movies 🍿</button>
+    <button class="secondary" onclick="window.location.href='questions.html'">Retake the quiz</button>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    requireLogin();
+    showUser();
+
+    const mood = JSON.parse(sessionStorage.getItem("mood") || "null");
+    if (!mood) window.location.href = "questions.html";
+
+    document.getElementById("emoji").textContent = mood.emoji;
+    document.getElementById("title").textContent = mood.title;
+    document.getElementById("description").textContent = mood.description;
+    document.getElementById("comfort").textContent = mood.comfort;
+
+    const list = document.getElementById("personal");
+    mood.personalLines.forEach(function (line) {
+      const li = document.createElement("li");
+      li.textContent = line;
+      list.appendChild(li);
+    });
+  </script>
+</body>
+</html>

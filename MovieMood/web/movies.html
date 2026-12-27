@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MovieMood - Your Movies</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="topbar">
+    <span class="brand">🎬 MovieMood</span>
+    <span><span id="user"></span> &nbsp; <button class="link-btn" onclick="logout()">Logout</button></span>
+  </div>
+
+  <!-- PAGE 4: MOVIE SUGGESTIONS -->
+  <div class="card">
+    <h1 id="heading">Your picks</h1>
+    <p class="sub" id="subheading"></p>
+    <div id="movieList">Loading...</div>
+    <button class="secondary" onclick="window.location.href='questions.html'">Not feeling it? Retake the quiz</button>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    requireLogin();
+    showUser();
+
+    const mood = JSON.parse(sessionStorage.getItem("mood") || "null");
+    if (!mood) window.location.href = "questions.html";
+
+    document.getElementById("heading").textContent = mood.emoji + " " + mood.title + " picks";
+    document.getElementById("subheading").textContent =
+      mood.genre + " movies in " + mood.language + ", highest IMDb rating first.";
+
+    async function loadMovies() {
+      // Backend: Main.handleMovies -> MovieDatabase.suggest
+      const url = "/api/movies?genre=" + encodeURIComponent(mood.genre) +
+                  "&language=" + encodeURIComponent(mood.language);
+      const response = await fetch(url);
+      const movies = await response.json();
+
+      const box = document.getElementById("movieList");
+      box.innerHTML = "";
+
+      movies.forEach(function (m, index) {
+        const isBonus = m.language !== mood.language;
+        const imdbLink = "https://www.imdb.com/find/?q=" + encodeURIComponent(m.title + " " + m.year);
+
+        const div = document.createElement("div");
+        div.className = "movie";
+        div.innerHTML =
+          '<div class="rank">#' + (index + 1) + '</div>' +
+          '<div class="movie-info">' +
+            '<div class="movie-title">' + escapeHtml(m.title) + ' (' + m.year + ')' +
+              (isBonus ? '<span class="bonus">Bonus · ' + escapeHtml(m.language) + '</span>' : '') +
+            '</div>' +
+            '<div class="meta"><span class="imdb">IMDb ' + m.rating.toFixed(1) + '</span> &nbsp; ' +
+              escapeHtml(m.language) + ' · ' + escapeHtml(m.genre) + '</div>' +
+            '<div>' + escapeHtml(m.about) + '</div>' +
+          '</div>' +
+          '<div class="movie-actions">' +
+            '<a class="small-btn ghost" target="_blank" href="' + imdbLink + '">View on IMDb</a>' +
+            '<button class="small-btn">Watched it? Review ⭐</button>' +
+          '</div>';
+
+        div.querySelector("button").onclick = function () {
+          sessionStorage.setItem("selectedMovie", JSON.stringify(m));
+          window.location.href = "review.html";
+        };
+        box.appendChild(div);
+      });
+    }
+
+    loadMovies();
+  </script>
+</body>
+</html>

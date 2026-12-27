@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MovieMood - Review</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="topbar">
+    <span class="brand">🎬 MovieMood</span>
+    <span><span id="user"></span> &nbsp; <button class="link-btn" onclick="logout()">Logout</button></span>
+  </div>
+
+  <!-- PAGE 5: REVIEW AFTER WATCHING -->
+  <div class="card" id="reviewCard">
+    <h1>How was it?</h1>
+    <p class="sub" id="movieName"></p>
+
+    <label>Your rating</label>
+    <div class="stars" id="stars">
+      <span data-value="1">★</span><span data-value="2">★</span><span data-value="3">★</span><span data-value="4">★</span><span data-value="5">★</span>
+    </div>
+
+    <label>Did it match your mood?</label>
+    <div class="radio-row">
+      <label><input type="radio" name="matched" value="Yes, perfectly"> 🎯 Yes, perfectly</label>
+      <label><input type="radio" name="matched" value="Kind of"> 🤏 Kind of</label>
+      <label><input type="radio" name="matched" value="Not really"> 🙅 Not really</label>
+    </div>
+
+    <label for="comment">Your review (optional)</label>
+    <textarea id="comment" placeholder="Best scene? Would you recommend it to a friend?"></textarea>
+
+    <p id="error" class="error"></p>
+    <button class="primary" onclick="submitReview()">Submit review</button>
+    <button class="secondary" onclick="window.location.href='movies.html'">← Back to my movies</button>
+  </div>
+
+  <!-- Shown after submitting -->
+  <div class="card hidden" id="thanksCard" style="text-align:center">
+    <div class="mood-emoji">🙏</div>
+    <h1>Thanks for the review!</h1>
+    <p class="sub">Your feedback helps us pick better movies for the next person.</p>
+    <button class="primary" onclick="window.location.href='movies.html'">Pick another movie</button>
+    <button class="secondary" onclick="window.location.href='reviews.html'">See everyone's reviews</button>
+    <button class="secondary" onclick="logout()">Logout</button>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    requireLogin();
+    showUser();
+
+    const movie = JSON.parse(sessionStorage.getItem("selectedMovie") || "null");
+    if (!movie) window.location.href = "movies.html";
+    document.getElementById("movieName").textContent = "🎬 " + movie.title + " (" + movie.year + ")";
+
+    // Clickable stars
+    let rating = 0;
+    const stars = document.querySelectorAll("#stars span");
+    stars.forEach(function (star) {
+      star.onclick = function () {
+        rating = Number(star.dataset.value);
+        stars.forEach(function (s) {
+          s.classList.toggle("on", Number(s.dataset.value) <= rating);
+        });
+      };
+    });
+
+    async function submitReview() {
+      const chosen = document.querySelector('input[name="matched"]:checked');
+      const error = document.getElementById("error");
+      error.textContent = "";
+
+      try {
+        // Backend: Main.handleSaveReview -> ReviewStore.save (writes to reviews.txt)
+        await postForm("/api/saveReview", {
+          name: sessionStorage.getItem("name"),
+          email: sessionStorage.getItem("email"),
+          movie: movie.title,
+          rating: rating,
+          matched: chosen ? chosen.value : "",
+          comment: document.getElementById("comment").value
+        });
+        document.getElementById("reviewCard").classList.add("hidden");
+        document.getElementById("thanksCard").classList.remove("hidden");
+      } catch (err) {
+        error.textContent = err.message;
+      }
+    }
+  </script>
+</body>
+</html>

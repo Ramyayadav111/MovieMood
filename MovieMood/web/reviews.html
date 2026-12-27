@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MovieMood - All Reviews</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="topbar">
+    <span class="brand">🎬 MovieMood</span>
+    <span><span id="user"></span> &nbsp; <button class="link-btn" onclick="logout()">Logout</button></span>
+  </div>
+
+  <!-- BONUS PAGE: every review saved in reviews.txt -->
+  <div class="card">
+    <h1>What everyone's saying</h1>
+    <p class="sub">Reviews from all MovieMood users.</p>
+    <div id="table">Loading...</div>
+    <button class="secondary" onclick="window.location.href='movies.html'">← Back to my movies</button>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    requireLogin();
+    showUser();
+
+    async function loadReviews() {
+      const response = await fetch("/api/allReviews");
+      const reviews = await response.json();
+      const box = document.getElementById("table");
+
+      if (reviews.length === 0) {
+        box.innerHTML = "<p>No reviews yet. Be the first!</p>";
+        return;
+      }
+
+      let html = "<table><tr><th>Name</th><th>Movie</th><th>Rating</th><th>Matched mood?</th><th>Review</th></tr>";
+      reviews.reverse().forEach(function (r) {   // newest first
+        html += "<tr><td>" + escapeHtml(r.name) + "</td><td>" + escapeHtml(r.movie) + "</td><td>" +
+                "★".repeat(r.rating) + "</td><td>" + escapeHtml(r.matched) + "</td><td>" + escapeHtml(r.comment) + "</td></tr>";
+      });
+      html += "</table>";
+      box.innerHTML = html;
+    }
+
+    loadReviews();
+  </script>
+</body>
+</html>

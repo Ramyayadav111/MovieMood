@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MovieMood - Login</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- PAGE 1: LOGIN -->
+  <div class="card narrow">
+    <div class="logo">🎬 MovieMood</div>
+    <p class="tagline">Tell us your vibe. We'll pick your movie.</p>
+
+    <form id="loginForm">
+      <label for="name">Your name</label>
+      <input type="text" id="name" placeholder="e.g. Ravi">
+
+      <label for="email">Email</label>
+      <input type="text" id="email" placeholder="anything@anything.com">
+
+      <p id="error" class="error"></p>
+      <button type="submit">Let's go →</button>
+    </form>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    document.getElementById("loginForm").addEventListener("submit", async function (event) {
+      event.preventDefault();
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const error = document.getElementById("error");
+      error.textContent = "";
+
+      try {
+        // Backend checks the email (Main.handleLogin)
+        const result = await postForm("/api/login", { name: name, email: email });
+        sessionStorage.setItem("name", result.name);
+        sessionStorage.setItem("email", email);
+        window.location.href = "questions.html";
+      } catch (err) {
+        error.textContent = err.message;
+      }
+    });
+  </script>
+</body>
+</html>
