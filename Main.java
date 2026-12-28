@@ -24,12 +24,15 @@ import java.util.Map;
  * Run:  javac *.java   then   java Main   then open http://localhost:8080
  */
 public class Main {
-
-    static final int PORT = 8080;
+static final int PORT = Integer.parseInt(
+    System.getenv().getOrDefault("PORT", "8080")
+);
     static final String WEB_FOLDER = "web";
 
     public static void main(String[] args) throws IOException {
-        HttpServer server = HttpServer.create(new InetSocketAddress(PORT), 0);
+       HttpServer server = HttpServer.create(
+    new InetSocketAddress("0.0.0.0", PORT), 0
+);
 
         // ---- Backend API routes ----
         server.createContext("/api/login", Main::handleLogin);          // Step 1
